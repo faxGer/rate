@@ -26,6 +26,12 @@
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
     <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <style>
         :root {
@@ -466,6 +472,7 @@
         var iframe = $('main-app'), loader = $('loader'), statusText = $('status-text'),
             retryBtn = $('retry-btn'), barFill = $('bar-fill'), pctEl = $('pct'),
             tile = $('tile'), logoEl = $('logo'), dots = loader.querySelectorAll('.steps i');
+            var retryForce = false;
         var shown = false, started = false, slowShown = false, shellLoaded = false,
             runId = 0, startAt = Date.now(), shellTimer = null, slowTimer = null,
             progTimer = null, prog = 0, stageIdx = -1;
@@ -531,7 +538,9 @@
                 render();
             }, 120);
             slowTimer = setTimeout(showSlow, SLOW_AFTER);
-            iframe.src = BASE_URL + (BASE_URL.indexOf('?') > -1 ? '&' : '?') + '_nc=' + Date.now();
+            // প্রথমবার লোডে ক্যাশ ব্যবহার হবে; শুধু Retry চাপলে নতুন করে নামাবে
+            iframe.src = retryForce ? (BASE_URL + (BASE_URL.indexOf('?') > -1 ? '&' : '?') + '_nc=' + Date.now()) : BASE_URL;
+            retryForce = false;
         }
 
         // ===================== iframe security / permissions =====================
@@ -563,7 +572,7 @@
             if (data.action === 'sync_complete' && !shown) setStatus('Data synced safely');
         });
 
-        retryBtn.addEventListener('click', load);
+        retryBtn.addEventListener('click', function () { retryForce = true; load(); });
         window.addEventListener('offline', function () { setStatus('Offline - check your connection', '#ffb4b4'); });
         window.addEventListener('online', function () {
             setStatus('Reconnecting...');
